@@ -1,0 +1,10 @@
+
+# Modbus RTU client
+pymodbus[serial]>=3.11.0
+pyserial>=3.5
+
+# MQTT client
+paho-mqtt>=2.1.0
+
+# Config parsing
+PyYAML>=6.0

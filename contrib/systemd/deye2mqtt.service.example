@@ -1,0 +1,21 @@
+[Unit]
+Description=Deye2MQTT (IVG Reader)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Create a dedicated user or replace with your local user.
+User=deye2mqtt
+Group=deye2mqtt
+
+# Adjust these paths to your installation.
+WorkingDirectory=/opt/deye-2-mqtt
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/deye-2-mqtt/venv/bin/python -m deye2mqtt --config /home/deye2mqtt/.config/deye2mqtt/config.yaml --log-level INFO
+
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

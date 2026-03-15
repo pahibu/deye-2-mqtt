@@ -1,0 +1,235 @@
+# deye2mqtt production configuration template
+# Copy to: ~/.config/deye2mqtt/config.yaml and adjust MQTT credentials/host.
+
+# Run with: DEYE2MQTT_CONFIG=~/.config/deye2mqtt/config.yaml python -m deye2mqtt
+
+# Operating mode:
+# - ivg_reader: passive Modbus RTU reader (listen-only, default)
+# - polling: active Modbus polling (TX/RX, may disturb shared bus)
+mode:
+  type: ivg_reader
+
+mqtt:
+  host: "mqtt.local"        # e.g. 192.168.1.10 or broker hostname
+  port: 1883
+  username: ""
+  password: ""
+  base_topic: "deye"   # published as: deye/<sensor_key>
+  qos: 0
+  retain: false
+
+modbus:
+  port: "/dev/serial/by-id/usb-REPLACE_WITH_YOUR_ADAPTER"
+  baudrate: 9600
+  parity: "N"          # N or E
+  stopbits: 1
+  bytesize: 8
+  timeout_s: 2
+  unit_id: 1            # Modbus slave id
+  # Keep debug console disabled in production to avoid excessive logs.
+  debug_console:
+    enabled: false
+    only_changes: true
+    include_unknown: false
+    show_u32_candidates: false
+    max_registers: 16
+    min_interval_s: 2.0
+
+poll:
+  # Conservative publish interval for Home Assistant.
+  interval_s: 5
+
+# Sensor list.
+# NOTE: Addresses differ by model/firmware. Use your deye_ping results / vendor register list.
+# - register: holding | input
+# - type: u16 | s16 | u32 | s32
+# - scale: multiply raw value by this
+sensors:
+  # --- Power (W) ---
+  - key: grid_power_w
+    name: Grid power
+    register: holding
+    address: 625
+    type: s16
+    scale: 1
+    unit: W
+
+  - key: load_total_power_w
+    name: Load total power
+    register: holding
+    address: 653
+    type: s16
+    scale: 1
+    unit: W
+
+  - key: ups_load_total_power_w
+    name: UPS load total power
+    register: holding
+    address: 643
+    type: u16
+    scale: 1
+    unit: W
+
+# Stromnet interne Leistung
+#  - key: grid_total_power_w
+#    name: Grid total power
+#    register: holding
+#    address: 607
+#    type: s16
+#    scale: 1
+#    unit: W
+
+  - key: grid_inside_power_w
+    name: Grid inside power
+    register: holding
+    address: 608
+    type: s16
+    scale: 1
+    unit: W
+
+  - key: smart_load_total_power_w
+    name: Smart load total power
+    register: holding
+    address: 667
+    type: u16
+    scale: 1
+    unit: W
+
+  - key: pv1_power_w
+    name: PV1 power
+    register: holding
+    address: 672
+    type: u16
+    scale: 1
+    unit: W
+
+  - key: pv2_power_w
+    name: PV2 power
+    register: holding
+    address: 673
+    type: u16
+    scale: 1
+    unit: W
+
+  # --- Battery ---
+  - key: battery_voltage_v
+    name: Battery voltage
+    register: holding
+    address: 587
+    type: u16
+    scale: 0.01
+    unit: V
+
+  - key: battery_soc_pct
+    name: Battery SOC
+    register: holding
+    address: 588
+    type: u16
+    scale: 1
+    unit: "%"
+
+  - key: battery_power_w
+    name: Battery power
+    register: holding
+    address: 590
+    type: s16
+    scale: 1
+    unit: W
+
+  - key: battery_current_a
+    name: Battery current
+    register: holding
+    address: 591
+    type: s16
+    scale: 0.01
+    unit: A
+
+#  - key: battery_temperature_c
+#    name: Battery temperature
+#    register: holding
+#    address: 586
+#    type: s16
+#    scale: 0.1
+#    unit: "°C"
+
+  # --- Helpful meta ---
+  # Optional meta sensors (disabled by default until model-specific verification):
+  # - key: inverter_voltage_v
+  #   name: Inverter voltage
+  #   register: holding
+  #   address: 600
+  #   type: u16
+  #   scale: 0.1
+  #   unit: V
+  #
+  # - key: inverter_frequency_hz
+  #   name: Inverter frequency
+  #   register: holding
+  #   address: 610
+  #   type: u16
+  #   scale: 0.01
+  #   unit: Hz
+
+  # Conservative mapping validated against app snapshots (2026-02-25, ~17:56):
+  # L1/L2/L3 at 598/599/600 and grid frequency at 609.
+  - key: grid_voltage_l1_v
+    name: Grid voltage L1
+    register: holding
+    address: 598
+    type: u16
+    scale: 0.1
+    unit: V
+
+  - key: grid_voltage_l2_v
+    name: Grid voltage L2
+    register: holding
+    address: 599
+    type: u16
+    scale: 0.1
+    unit: V
+
+  - key: grid_voltage_l3_v
+    name: Grid voltage L3
+    register: holding
+    address: 600
+    type: u16
+    scale: 0.1
+    unit: V
+
+  - key: grid_frequency_hz
+    name: Grid frequency
+    register: holding
+    address: 609
+    type: u16
+    scale: 0.01
+    unit: Hz
+
+  # --- Smart Load (e.g. heater rod output) ---
+  # Conservative mapping for SUN-12K-SG04LP3-EU (validated in IVG dump + app):
+  # Smart-load phase voltages show up around 1.0-2.0V when output is off.
+  - key: smart_load_voltage_l1_v
+    name: Smart load voltage L1
+    register: holding
+    address: 640
+    type: u16
+    scale: 0.1
+    unit: V
+
+  - key: smart_load_voltage_l2_v
+    name: Smart load voltage L2
+    register: holding
+    address: 641
+    type: u16
+    scale: 0.1
+    unit: V
+
+  - key: smart_load_voltage_l3_v
+    name: Smart load voltage L3
+    register: holding
+    address: 642
+    type: u16
+    scale: 0.1
+    unit: V
+
+  # Smart-load power registers are intentionally not enabled yet.
+  # Add only after side-by-side confirmation in app + IVG traces.
