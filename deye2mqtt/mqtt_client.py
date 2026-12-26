@@ -28,6 +28,9 @@ class MqttClient:
         base_topic: str = "deye",
         client_id: str | None = None,
         keepalive: int = 60,
+        transport: str = "tcp",
+        tls: bool = False,
+        ws_path: str = "/mqtt",
     ):
         # Some callers may pass the whole MQTT config mapping instead of a host string.
         # Accept that gracefully to avoid getaddrinfo() errors.
@@ -39,6 +42,9 @@ class MqttClient:
             username = cfg.get("username", username) or None
             password = cfg.get("password", password) or None
             base_topic = str(cfg.get("base_topic", base_topic))
+            transport = str(cfg.get("transport") or transport)
+            tls = bool(cfg.get("tls", tls))
+            ws_path = str(cfg.get("ws_path") or ws_path)
 
         host = str(host)
         if not host:
@@ -50,7 +56,19 @@ class MqttClient:
         self.client_id = client_id or f"deye2mqtt-{socket.gethostname()}"
         self.keepalive = keepalive
 
-        self._client = mqtt.Client(client_id=self.client_id, clean_session=True)
+        transport = transport.strip().lower()
+        if transport not in ("tcp", "websockets"):
+            raise ValueError(f"mqtt.transport must be 'tcp' or 'websockets', got '{transport}'")
+        self.transport = transport
+        self.tls = tls
+
+        self._client = mqtt.Client(client_id=self.client_id, clean_session=True, transport=transport)
+
+        if transport == "websockets":
+            self._client.ws_set_options(path="/" + ws_path.lstrip("/"))
+        if tls:
+            # Verifies the server certificate against the system CA store.
+            self._client.tls_set()
 
         if username:
             self._client.username_pw_set(username, password)
@@ -65,7 +83,13 @@ class MqttClient:
     def connect(self) -> None:
         # Must be configured BEFORE connecting.
         self.set_availability()
-        log.info("Connecting to MQTT broker %s:%s", self.host, self.port)
+        log.info(
+            "Connecting to MQTT broker %s:%s (%s%s)",
+            self.host,
+            self.port,
+            self.transport,
+            ", tls" if self.tls else "",
+        )
         self._client.connect(self.host, self.port, self.keepalive)
         self._client.loop_start()
 

@@ -14,6 +14,10 @@ mqtt:
   port: 1883
   username: ""
   password: ""
+  # MQTT over WebSockets, e.g. behind an HTTP proxy or Gateway API HTTPRoute (use port: 443):
+  # transport: websockets   # tcp (default) or websockets
+  # ws_path: "/mqtt"        # default: /mqtt
+  # tls: true               # verifies the server certificate (default: false)
   base_topic: "deye"   # published as: deye/<sensor_key>
   qos: 0
   retain: false
