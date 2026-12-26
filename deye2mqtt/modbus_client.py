@@ -262,7 +262,7 @@ class ModbusClient:
         """
         Call pymodbus read_*_registers.
         We keep calling convention simple for pymodbus 3.x:
-          read_*(address, count, slave=UNIT)
+          read_*(address, count=COUNT, device_id=UNIT)
         """
         client = self._ensure_client()
         fn = getattr(client, fn_name)
@@ -285,7 +285,7 @@ class ModbusClient:
 
             try:
                 self._last_request_ts = time.time()
-                resp = fn(address, count, slave=self.unit_id)
+                resp = fn(address, count=count, device_id=self.unit_id)
 
                 # If pymodbus returns an error response, treat as None.
                 if resp is not None and hasattr(resp, "isError") and callable(resp.isError):
@@ -302,10 +302,10 @@ class ModbusClient:
                 return resp
 
             except TypeError:
-                # Some builds use `unit=` instead of `slave=`; retry once.
+                # pymodbus < 3.10 uses `slave=` instead of `device_id=`; retry once.
                 try:
                     self._last_request_ts = time.time()
-                    resp = fn(address, count, unit=self.unit_id)
+                    resp = fn(address, count=count, slave=self.unit_id)
                     if resp is not None and hasattr(resp, "isError") and callable(resp.isError) and resp.isError():
                         self._consecutive_errors += 1
                         self._needs_flush = True

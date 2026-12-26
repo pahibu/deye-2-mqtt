@@ -57,7 +57,16 @@ class Runner:
 
         self.modbus: Optional[ModbusClient] = None
         if self.mode not in ("reader", "ivg_reader"):
-            self.modbus = ModbusClient(settings.modbus)
+            cfg = settings.modbus
+            self.modbus = ModbusClient(
+                cfg,
+                baudrate=cfg.get("baudrate", 9600),
+                unit_id=cfg.get("unit_id", 1),
+                parity=cfg.get("parity", "N"),
+                stopbits=cfg.get("stopbits", 1),
+                bytesize=cfg.get("bytesize", 8),
+                timeout=cfg.get("timeout_s", cfg.get("timeout", 2.0)),
+            )
         self.mqtt = MqttClient(settings.mqtt)
         self.reader = None
 
@@ -345,32 +354,30 @@ class Runner:
         if self.modbus is None:
             self._ensure_mqtt()
             return
+        mqtt_ok = False
         while not self._stop:
-            mqtt_ok = False
             modbus_ok = False
 
             try:
-                self.mqtt.connect()
+                # Once connected, paho reconnects by itself in the background.
+                if not mqtt_ok:
+                    self.mqtt.connect()
                 mqtt_ok = True
             except Exception as e:
                 log.warning("MQTT connect failed: %s", e)
 
             try:
-                self.modbus.connect()
-                modbus_ok = True
+                # connect() returns False (no exception) if the port can't be opened
+                modbus_ok = bool(self.modbus.connect())
+                if not modbus_ok:
+                    log.warning("Modbus connect failed: could not open %s", self.modbus.port)
             except Exception as e:
                 log.warning("Modbus connect failed: %s", e)
 
             if mqtt_ok and modbus_ok:
                 return
 
-            # If only one side connected, close it before retrying so we don't stack
-            # partial connections (and to ensure the serial port is released).
-            if mqtt_ok and not modbus_ok:
-                try:
-                    self.mqtt.close()
-                except Exception:
-                    pass
+            # Release the serial port before retrying.
             if modbus_ok and not mqtt_ok:
                 try:
                     self.modbus.close()
@@ -461,6 +468,7 @@ class Runner:
             self._ensure_connections()
 
         reconnect_attempted = False
+        missing = 0
 
         for sensor in sensors:
             if self._stop:
@@ -494,6 +502,7 @@ class Runner:
                     break
 
             if value is None:
+                missing += 1
                 continue
 
             # If the RTU stream is temporarily misaligned, values can be wildly out of range.
@@ -509,6 +518,9 @@ class Runner:
                 log.warning("Publish failed for %s: %s", topic, e)
                 self._ensure_connections()
                 continue
+
+        if missing:
+            log.warning("No value for %s sensor(s) in this poll cycle", missing)
 
         # keep availability fresh (in case broker restarted and retained wasn't set)
         try:
