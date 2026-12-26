@@ -119,7 +119,8 @@ class MqttClient:
             }
             or just <value>
         """
-        topic = f"{self.base_topic}/{sensor_key}"
+        # callers already pass the full topic incl. base_topic
+        topic = sensor_key
 
         # Home Assistant MQTT sensors typically prefer a plain value payload.
         # JSON is optional for extensibility.
