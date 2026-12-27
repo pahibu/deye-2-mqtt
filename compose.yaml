@@ -1,0 +1,17 @@
+services:
+  deye2mqtt:
+    build: .
+    # Use the prebuilt image instead of building locally:
+    # image: ghcr.io/pahibu/deye-2-mqtt:latest
+    container_name: deye2mqtt
+    # Used for the MQTT client id (deye2mqtt-<hostname>)
+    hostname: deye2mqtt
+    restart: unless-stopped
+    environment:
+      DEYE2MQTT_LOG_LEVEL: INFO
+    volumes:
+      - ./config.yaml:/config/config.yaml:ro
+    devices:
+      # Left: adapter on the host (ls -l /dev/serial/by-id/)
+      # Right: must match modbus.port in config.yaml
+      - /dev/serial/by-id/usb-REPLACE_WITH_YOUR_ADAPTER:/dev/ttyUSB0
