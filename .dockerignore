@@ -1,0 +1,12 @@
+# Keep the build context limited to runtime sources and the license.
+**
+!Dockerfile
+!requirements.txt
+!LICENSE
+!deye2mqtt/
+!deye2mqtt/**
+
+# Exclude generated files inside the application package.
+**/__pycache__/
+**/*.py[cod]
+**/.DS_Store
