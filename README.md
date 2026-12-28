@@ -275,6 +275,9 @@ Compare values with inverter display or vendor apps.
 
 Pull requests are welcome.
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, local quality
+checks, compatibility requirements and passive Modbus safety rules.
+
 Especially for:
 
 - additional inverter register mappings
