@@ -14,6 +14,15 @@ Unlike many Ethernet-based Deye MQTT bridges, this project focuses on **RS485 in
 
 ------------------------------------------------------------------------
 
+## ⚠️ Breaking Changes
+
+[PR #3](https://github.com/pahibu/deye-2-mqtt/pull/3) removes duplicated MQTT topic
+prefixes. Existing installations should read the
+[migration guide](docs/breaking-changes.md#mqtt-topic-structure) before upgrading.
+New installations require no migration.
+
+------------------------------------------------------------------------
+
 ## §14a EnWG (German regulation) / IVG NetSync Architecture
 
 ```mermaid
