@@ -3,7 +3,5 @@
 
 pytest==9.2.0
 ruff==0.17.8
-# On 3.10, the auditor's filelock dependency resolves to a vulnerable release.
-# Run dependency audits with Python 3.11+; runtime/tests still support 3.10.
-pip-audit==2.10.1; python_version >= "3.11"
+pip-audit==2.10.1
 yamllint==1.38.0

@@ -2,11 +2,11 @@
 
 ## Local development
 
-Use Python 3.11 or newer for the full development toolchain. Python 3.11 matches
-Raspberry Pi OS Bookworm; the CI also tests runtime compatibility on 3.10 and 3.15.
-Python 3.10 compatibility remains supported, although that interpreter has reached
-upstream end of life. The auditor is installed only on 3.11+ because its dependency
-resolution on 3.10 currently selects a vulnerable package; tests still run on 3.10.
+Use Python 3.11 or newer. CI runs regression tests on 3.11 and 3.15.
+Python 3.12 through 3.14 remain supported but
+are not individual matrix entries. Python 3.10 is no longer supported following
+its upstream end of life in October 2026. Code quality checks and dependency
+auditing run on Python 3.15.
 
 ```sh
 python3 -m venv .venv
@@ -55,10 +55,15 @@ python -m pytest
 python -m pip_audit -r requirements-dev.txt --strict --progress-spinner off
 ```
 
-The audit runs on Python 3.11 in CI and resolves runtime and development
-requirements for that interpreter. It needs internet access to PyPI; the tests run
-offline. On a restricted machine, pass `--cache-dir /tmp/deye-audit-cache` to
-`pip_audit` if needed.
+The audit runs on Python 3.15 in a separate `Dependency audit` job and resolves
+runtime and development requirements for that interpreter. This job is advisory:
+keep it out of the required status checks. Findings and service errors leave the
+job failed so they remain visible, while the other jobs run independently.
+Required checks are `Code quality`, `Tests (Python 3.11)` and `Tests (Python 3.15)`;
+update the main ruleset when changing the matrix or check names.
+
+The audit needs internet access to PyPI; the tests run offline. On a restricted
+machine, pass `--cache-dir /tmp/deye-audit-cache` to `pip_audit` if needed.
 Run on the CI Python versions when changing compatibility-sensitive code.
 Ruff checks likely defects without enforcing a new formatting style. YAML checks
 cover syntax, duplicate keys and ambiguous boolean values, including future workflow

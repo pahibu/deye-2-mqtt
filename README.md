@@ -1,6 +1,6 @@
 # Deye-2-MQTT
 
-![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Status](https://img.shields.io/badge/status-community%20project-orange)
 
@@ -196,6 +196,8 @@ deye2mqtt actively sends **Modbus requests** on the RS485 bus and performs polli
 ------------------------------------------------------------------------
 
 ## 📦 Installation
+
+Requires **Python 3.11 or newer**.
 
 ### 1. Clone repository
 
