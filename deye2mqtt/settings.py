@@ -37,6 +37,11 @@ class Settings:
         return cls(raw=data, config_path=str(p))
 
     @property
+    def mode(self) -> Any:
+        """Operating mode, e.g. {"type": "polling"} or just "polling"."""
+        return self.raw.get("mode")
+
+    @property
     def mqtt(self) -> dict[str, Any]:
         return self.raw.get("mqtt", {})
 
