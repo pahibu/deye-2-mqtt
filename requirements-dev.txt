@@ -1,0 +1,7 @@
+# Runtime dependencies stay in requirements.txt for existing installations.
+-r requirements.txt
+
+pytest==9.2.0
+ruff==0.17.8
+pip-audit==2.10.1
+yamllint==1.38.0
