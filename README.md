@@ -11,7 +11,7 @@ Designed for **RS485 monitoring setups** and especially for **German §14a EnWG 
 Deye-2-MQTT primarily operates as a **passive listener** that observes existing Modbus traffic without interfering with the bus, but it can also run as a **Modbus polling master** when no other master is present.
 
 Unlike many Ethernet-based Deye MQTT bridges, this project focuses on **RS485 installations** and can passively observe an existing **Modbus master** such as **IVG NetSync**. The `polling` mode mainly exists as an **alternative option** for standalone setups or testing environments where no other Modbus master is present.
-
+ 
 ------------------------------------------------------------------------
 
 ## ⚠️ Breaking Changes
@@ -27,56 +27,56 @@ New installations require no migration.
 
 ```mermaid
 flowchart LR
-
+ 
 GRID["🔌 <br> Power Grid"]
-
+ 
 subgraph SMART["Smart Meter"]
     IR["🔍 <br> IR Optical Reader"]
     A14["⚡ <br> §14a Control Output"]
 end
-
+ 
 subgraph MODBUS["RS485 / Modbus Bus"]
     INV["☀️ <br> Deye Inverter"]
     SYNC["🔀 <br> IVG Sync Box"]
     READER["USB-RS485 Adapter"]
 end
-
+ 
 subgraph PI["🧠 - Raspberry Pi"]
     D2M["Deye-2-MQTT"]
     S2M["sml2mqtt"]
     MQTT["📡 <br> MQTT Broker"]
 end
-
+ 
 subgraph HA["🏠 - Home Assistant"]
     HAINT["MQTT Integration"]
 end
-
-
+ 
+ 
 GRID --> SMART
-
+ 
 IR -- Serial --> S2M
 S2M -- MQTT Publish --> MQTT
-
+ 
 A14 -- Load Control --> SYNC
-
+ 
 SYNC -. Modbus RTU (Reader) .- READER
 READER -- Serial --> D2M
 D2M -- MQTT Publish --> MQTT
-
+ 
 SYNC -- Modbus RTU --> INV
-
+ 
 PI -- Log Browser --> SYNC
-
+ 
 MQTT -. MQTT .- HAINT
-
-
+ 
+ 
 classDef lib fill:#d32f2f,stroke:#b71c1c,stroke-width:3px,color:#ffffff;
 classDef modbus stroke:#ffc4a6,stroke-width:2px;
-
+ 
 class D2M lib
 class MODBUS modbus
-
-
+ 
+ 
 linkStyle 0 stroke:#2e7d32,stroke-width:3px
 linkStyle 1 stroke:#555,stroke-width:3px
 linkStyle 2 stroke:#1565c0,stroke-width:3px
@@ -110,7 +110,7 @@ linkStyle 9 stroke:#1565c0,stroke-width:3px
 >
 > The **`ivg_reader` mode** of deye2mqtt is designed for this scenario:\
 > it operates as a **passive listener**, observing existing Modbus traffic without sending requests or interfering with the bus.
-
+ 
 ------------------------------------------------------------------------
 
 ## ⚡ Features
@@ -154,7 +154,7 @@ linkStyle 9 stroke:#1565c0,stroke-width:3px
 >
 > Only use this if you fully understand what you are doing.
 > Working with electrical systems is inherently dangerous.
-
+ 
 ------------------------------------------------------------------------
 
 ## 🔀 Operating Modes
@@ -162,7 +162,7 @@ linkStyle 9 stroke:#1565c0,stroke-width:3px
 ![Operating modes architecture](docs/images/operating-modes-listener-vs-master.png)
 
 Two modes are supported.
-
+ 
 ---
 
 ### `ivg_reader` (listener mode)
@@ -177,7 +177,7 @@ deye2mqtt **does not generate Modbus requests** and passively listens to traffic
 > [!NOTE]
 > The device commonly known as **IVG Sync Box** is officially named **IVG NetSync**.
 > Both names refer to the same hardware produced by **IVG Energy Solutions**.
-
+ 
 ---
 
 ### `polling` (master mode, experimental)
@@ -191,7 +191,7 @@ deye2mqtt actively sends **Modbus requests** on the RS485 bus and performs polli
 > Running multiple **Modbus masters on the same RS485 bus** may cause communication conflicts and unstable inverter behaviour.
 >
 > If another master already exists, **do not use `polling` mode**.
-
+ 
 ------------------------------------------------------------------------
 
 ## 🧭 Mode Selection
@@ -201,7 +201,7 @@ deye2mqtt actively sends **Modbus requests** on the RS485 bus and performs polli
 | Standalone inverter monitoring         | ✅ <br> Required          | ❌ <br> Will not work |
 | System with **IVG NetSync / Sync Box** | ❌ <br> Bus conflict risk | ✅ <br> Recommended   |
 | Unknown / shared RS485 environment     | ⚠️ <br> Test carefully    | ✅ <br> Safe choice   |
-
+ 
 ------------------------------------------------------------------------
 
 ## 📦 Installation
@@ -245,7 +245,7 @@ Configuration templates:
 ```bash
 DEYE2MQTT_CONFIG=~/.config/deye2mqtt/config.yaml venv/bin/python -m deye2mqtt
 ```
-
+ 
 ------------------------------------------------------------------------
 
 ## 🔧 Systemd Service
@@ -269,7 +269,31 @@ Logs:
 ```bash
 journalctl -u deye2mqtt.service -f
 ```
+ 
+------------------------------------------------------------------------
 
+## 🐳 Docker
+
+Create the configuration next to `compose.yaml`:
+
+```bash
+cp config/config.production.yaml config.yaml
+nano config.yaml
+```
+
+- Set `modbus.port` to `/dev/ttyUSB0` (the path inside the container).
+- In `compose.yaml`, replace the adapter path under `devices` with yours (`ls -l /dev/serial/by-id/`).
+
+Build and start:
+
+```bash
+docker compose up -d --build
+docker compose logs -f
+```
+
+By default the image is built locally. To use a prebuilt image, comment out `build` and
+uncomment `image` in `compose.yaml`.
+ 
 ------------------------------------------------------------------------
 
 ## 🧪 Debugging
@@ -279,7 +303,7 @@ For Modbus register validation use the debug configuration:
     config/config.example.yaml
 
 Compare values with inverter display or vendor apps.
-
+ 
 ------------------------------------------------------------------------
 
 ## ❤️ Contributing
@@ -295,3 +319,4 @@ Especially for:
 - bug fixes
 - documentation improvements
 - MQTT schema enhancements
+ 
