@@ -109,14 +109,12 @@ def test_explicit_polling_mode_remains_available(clients):
     active.return_value.close.assert_called_once()
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="PR #2: Settings does not expose YAML mode")
 def test_yaml_polling_mode_is_selected(tmp_path, clients):
     path = tmp_path / "polling.yaml"
     path.write_text("mode: {type: polling}", encoding="utf-8")
     assert Runner(Settings.load(str(path))).mode == "polling"
 
 
-@pytest.mark.xfail(strict=True, raises=pytest.fail.Exception, reason="Unknown modes currently select the active client")
 def test_unknown_mode_is_rejected_before_active_client_initialization(clients):
     active, _ = clients
     settings = SimpleNamespace(mode="ivg_reder", modbus={}, mqtt={}, sensors=[])
