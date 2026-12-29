@@ -107,10 +107,11 @@ class MqttClient:
         qos: int = 0,
     ) -> None:
         """
-        Publish a single sensor value.
+        Publish a single value.
 
         Topic:
-            <base_topic>/<sensor_key>
+            `sensor_key` is the full topic including the base topic, e.g. "deye/battery_soc".
+            It is used as is, no prefix is added.
 
         Payload (JSON or plain value):
             {
@@ -119,7 +120,8 @@ class MqttClient:
             }
             or just <value>
         """
-        topic = f"{self.base_topic}/{sensor_key}"
+        # callers already pass the full topic incl. base_topic
+        topic = sensor_key
 
         # Home Assistant MQTT sensors typically prefer a plain value payload.
         # JSON is optional for extensibility.
