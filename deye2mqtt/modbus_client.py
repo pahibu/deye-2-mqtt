@@ -12,7 +12,7 @@ Responsible only for:
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional, Tuple, Union
+from typing import Any, Dict, Optional, Union
 import contextlib
 import logging
 import threading
@@ -352,8 +352,8 @@ class ModbusClient:
     @staticmethod
     def _is_invalid_u32(high: int, low: int) -> bool:
         h = high & 0xFFFF
-        l = low & 0xFFFF
-        return (h == 0xFFFF and l == 0xFFFF) or (h == 0xFFFF) or (l == 0xFFFF)
+        low_word = low & 0xFFFF
+        return (h == 0xFFFF and low_word == 0xFFFF) or (h == 0xFFFF) or (low_word == 0xFFFF)
 
     @staticmethod
     def _u32_from_regs(high: int, low: int, *, word_swap: bool = False) -> int:
