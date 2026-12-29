@@ -1,0 +1,10 @@
+# Validate YAML syntax and duplicate keys without reformatting existing examples.
+ignore: |
+  .git/
+  .venv/
+  venv/
+rules:
+  key-duplicates: enable
+  truthy:
+    allowed-values: ['true', 'false']
+    check-keys: false
