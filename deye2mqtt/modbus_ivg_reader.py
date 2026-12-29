@@ -1049,10 +1049,10 @@ class ModbusIVGReader:
     @staticmethod
     def _is_invalid_u32(high: int, low: int) -> bool:
         h = high & 0xFFFF
-        l = low & 0xFFFF
-        if h == 0xFFFF and l == 0xFFFF:
+        low_word = low & 0xFFFF
+        if h == 0xFFFF and low_word == 0xFFFF:
             return True
-        if h == 0xFFFF or l == 0xFFFF:
+        if h == 0xFFFF or low_word == 0xFFFF:
             return True
         return False
 
