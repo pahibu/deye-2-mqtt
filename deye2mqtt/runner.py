@@ -200,7 +200,12 @@ class Runner:
         if mode is None or str(mode).strip() == "":
             mode = "ivg_reader"
 
-        return str(mode).strip().lower()
+        mode = str(mode).strip().lower()
+        if mode not in ("ivg_reader", "reader", "polling"):
+            raise ValueError(
+                f"Unknown operating mode {mode!r}; expected 'ivg_reader', 'reader', or 'polling'."
+            )
+        return mode
 
     def request_stop(self) -> None:
         """Ask the loop to stop at the next safe opportunity."""
