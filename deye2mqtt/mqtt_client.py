@@ -107,10 +107,11 @@ class MqttClient:
         qos: int = 0,
     ) -> None:
         """
-        Publish a single sensor value.
+        Publish a single value.
 
         Topic:
-            <base_topic>/<sensor_key>
+            `sensor_key` is the full topic including the base topic, e.g. "deye/battery_soc".
+            It is used as is, no prefix is added.
 
         Payload (JSON or plain value):
             {
